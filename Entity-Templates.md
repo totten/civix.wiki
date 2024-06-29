@@ -39,6 +39,8 @@ Browsing the files gives a quick overview of what's changed:
 | `CRM/MyExtension/Upgrader.php`  | `CRM/MyExtension/Upgrader.php`       | Unchanged (*mostly*)|
 | `CRM/MyExtension/BAO/MyEntity.php` | `CRM/MyExtension/BAO/MyEntity.php`  | Unchanged |
 | `CRM/MyExtension/DAO/MyEntity.php` | `CRM/MyExtension/DAO/MyEntity.php`   | Complete rewrite (*heavy vs light*) |
+| `Civi/Api4/MyEntity.php` | `Civi/Api4/MyEntity.php`  | Unchanged |
+| `api/v3/MyEntity.php` | `api/v3/MyEntity.php` | Unchanged |
 | | | |
 | `sql/auto_install.sql`<br/>`sql/auto_uninstall.sql` | (*none*)<br/>&nbsp;              | Complete removal<br/>&nbsp; |
 | | | |
