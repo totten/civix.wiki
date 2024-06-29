@@ -2,7 +2,7 @@
 
 # Background
 
-In CiviCRM, an *entity* is a persistent data-type. Entities are defined by their *schema*; then stored in MySQL; and finally accessed with various tools (like "DAO", "BAO", "APIv3", "APIv4", "Search Kit", and "Form Builder").
+In CiviCRM, an *entity* is a persistent data-type. Entities are defined by their *schema*; then ordinarily stored in MySQL; and finally accessed with various tools (like "DAO", "BAO", "APIv3", "APIv4", "Search Kit", and "Form Builder").
 
 As of May-June 2024 (CiviCRM v5.74-5.75; [dev/core#4999](https://lab.civicrm.org/dev/core/-/issues/4999)), major elements of the entity framework have changed -- and we now have two distinctive designs. We can call these *Entity Framework v1 (EFv1)* and *Entity Framework v2 (EFv2)*.
 
