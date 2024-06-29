@@ -30,6 +30,7 @@ Browsing the files gives a quick overview of what's changed:
 
 | Entity Framework v1 (EFv1)  | Entity Framework v2 (EFv2)  | Comment |
 | -- | -- |-- |
+| | | |
 | `info.xml`               | `info.xml`                    | Changed `<upgrader>` and `<mixin>` |
 | `my_extension.civix.php` | `my_extension.civix.php`      | Changed class-loading |
 | | | |
