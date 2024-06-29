@@ -16,8 +16,8 @@ The general difference is the *heaviness of the code-generation*.
 
 | Version | Summary |
 | -- | -- |
-|  Entity Framework v1 | More files. More duplicate information. |
 |  Entity Framework v2 | Fewer files. Less duplicate information. |
+|  Entity Framework v1 | More files. More duplicate information. |
 
 This affects every aspect of how the entity works. Let's break it down, piece-by-piece.
 
@@ -102,7 +102,6 @@ This affects every aspect of how the entity works. Let's break it down, piece-by
     </extension>
     ```
 
-
 ### Comparison: DAO files
 
 * EFv2 uses _light-weight_ DAO class-files. The files appear almost empty:
@@ -114,12 +113,12 @@ This affects every aspect of how the entity works. Let's break it down, piece-by
 
     All major functions are provided by the base-class. Information is loaded directly from `schema/MyEntity.entityType.php`.
 
-    The base-class `CRM_MyExtension_DAO_Base` is *generally* the same as `CRM_Core_DAO_Base` from CiviCRM 5.74+. The exact details depend on your runtime environment. Either:
+    The base-class `CRM_MyExtension_DAO_Base` is *generally* the same as `CRM_Core_DAO_Base` (from CiviCRM 5.74+). The exact details depend on your runtime environment. Either:
 
     * (*Deployed on CiviCRM >=5.74*): `CRM_MyExtension_DAO_Base` is literally an alias for `CRM_Core_DAO_Base`.
     * (*Deployed on CiviCRM <=5.73*): `CRM_MyExtension_DAO_Base` is a polyfill based on `CiviMix\Schema\MyExtension\DAO` (a.k.a. `mixin/lib/civimix-schema@XXX.phar/src/DAO.php`).
 
-* EFv1 uses _heavy-weight_ DAO class-files. When you run `GenCode`/`entity-boilerplate`, it copies the information from `xml/schema/*.xml` to the DAO class. The files resemble this skeleton:
+* EFv1 uses _heavy-weight_ DAO class-files. When you run `generate:entity-boilerplate`, it copies information from `xml/schema/*.xml` to the DAO file. The DAO file resembles this skeleton:
 
     ```php
     class CRM_MyExtension_DAO_MyEntity extends CRM_Core_DAO {
@@ -146,8 +145,8 @@ This affects every aspect of how the entity works. Let's break it down, piece-by
 * With EFv2's lightweight DAO, there are more ways to seamlessly evolve the contract (updating `CRM_Core_DAO_Base` and/or `CiviMix\Schema\MyExtension\DAO`) without needing to re-generate specific DAO files.
 
 * With EFv2's lightweight DAO, we lose IDE support for auto-completing DAO fields.
-    * It's expected that this will be less problematic as DAO fields have become a smaller part of overall developer-experience. (APIv3, APIv4, SearchKit, and Afform are more common ways to interact with fields -- and they're not affected.)
-    * However, if you want IDE auto-complete for fields, then you can add docblocks.
+    * It's expected that this will be less problematic as DAO fields have become a smaller part of overall developer-experience. (*APIv3, APIv4, SearchKit, and Afform are more common ways to interact with fields -- and they're not affected.*)
+    * However, if you want IDE auto-complete for fields, then you can add docblocks. This will have no effect on functionality or upgradeability.
 
     ```php
     /**
@@ -158,8 +157,8 @@ This affects every aspect of how the entity works. Let's break it down, piece-by
     class CRM_MyExtension_DAO_MyEntity extends CRM_MyExtension_DAO_Base {
     ```
 
-# Comparison: Mixins
+### Comparison: Mixins
 
-* EFv1 uses `entity-type-php@1` mixin to register entities.
-* EFv2 uses `entity-type-php@2` mixin to register entities.
-* EFv2 uses `civimix-schema@5.XX.XX.phar` to define helpers like `E::schema()`, `CiviMix\Schema\*\AutomaticUpgrader`, and `CiviMix\Schema\*\DAO`.
+* EFv2 uses `mixin/lib/civimix-schema@5.XXX.phar` to define helpers like `E::schema()`, `CiviMix\Schema\*\AutomaticUpgrader`, and `CiviMix\Schema\*\DAO`.
+* EFv2 uses `mixin/entity-type-php@2.XXX.php` to register entities.
+* EFv1 uses `mixin/entity-type-php@1.XXX.php` to register entities.
