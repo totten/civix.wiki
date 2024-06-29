@@ -67,9 +67,9 @@ Browsing the files gives a quick overview of what's changed:
 
 ### Install SQL
 
-* For installation, EFv1 uses static SQL files.  When you run `generate:entity-boilerplate`, it reads from `xml/schema/*.xml` and creates `sql/auto_install.sql` (with statements like `CREATE TABLE`).
-
 * For installation, EFv2 uses dynamic SQL. Statements like `CREATE TABLE` are generated on-the-fly by the schema-helper (`E::schema()` a.k.a. `mixin/lib/civimix-schema@XXX.phar/src/SchemaHelper.php`).
+
+* For installation, EFv1 uses static SQL files.  When you run `generate:entity-boilerplate`, it reads from `xml/schema/*.xml` and creates `sql/auto_install.sql` (with statements like `CREATE TABLE`).
 
 * N.B. Dynamic SQL is more attuned. CiviCRM databases may have different collations. EFv2 will always match the local collation. EFv1 will not.
 
