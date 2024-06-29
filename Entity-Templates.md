@@ -4,11 +4,11 @@
 
 In CiviCRM, an *entity* is a persistent data-type. Entities are defined by their *schema*; then stored in MySQL; and finally accessed with various tools (like "DAO", "BAO", "APIv3", "APIv4", "Search Kit", and "Form Builder").
 
-As of May-June 2024 (**CiviCRM v5.74-5.75**; [dev/core#4999](https://lab.civicrm.org/dev/core/-/issues/4999)), some fundamental elements of the entity framework have changed -- and we now have two distinctive designs. We can call these Entity Framework v1 (EFv1) and Entity Framework v2 (EFv2).
+As of May-June 2024 (CiviCRM v5.74-5.75; [dev/core#4999](https://lab.civicrm.org/dev/core/-/issues/4999)), major elements of the entity framework have changed -- and we now have two distinctive designs. We can call these *Entity Framework v1 (EFv1)* and *Entity Framework v2 (EFv2)*.
 
-EFv1 and EFv2 have a high degree of *runtime interoperability*. Going forward, EFv1 is deprecated, and EFv2 will receive more support.
+The two versions have a high degree of *runtime interoperability*, enabling you to mix-and-match versions. They differ mostly in the file-layout and implementation.
 
-In `civix` v24.07+, the templates and commands are designed to generate code for EFv2. It also includes the option to convert existing entities from EFv1 to EFv2.
+In `civix` v24.07+, all templates and commands will generate code for EFv2. It will no longer generate EFv2. It can convert existing entities from EFv1 to EFv2, although this is discretionary.
 
 This page aims to describe key differences and any major trade-offs.
 
@@ -16,45 +16,61 @@ This page aims to describe key differences and any major trade-offs.
 
 The essential difference is the *number of files* and the *heaviness of the code-generation*.
 
-|       | Entity Framework v2 (EFv2)  | Entity Framework v1 (EFv1)  |
+|       | Entity Framework v1 (EFv1)  | Entity Framework v2 (EFv2)  |
 | -------------- | -------------------- | -------------------- |
-| Design Summary | Fewer files.<br/> Less duplicate information.<br/> Less generated code. | More files.<br/> More duplicate information.<br/> More generated code. |
-| Adoption  | CiviCRM `>= 5.74`<br/>Civix `>= 24.07`  | CiviCRM `<= 5.73`<br/>Civix `< 24.07` |
-| Compatibility | CiviCRM `>= 5.45` | CiviCRM `5.x` (*roughly*) |
+| Design Summary | More files.<br/> More duplicate information.<br/> More generated code. | Fewer files.<br/> Less duplicate information.<br/> Less generated code. |
+| Adoption  | CiviCRM `<= 5.73`<br/>Civix `<= 23.12` | CiviCRM `>= 5.74`<br/>Civix `>= 24.07`  |
+| Compatibility | CiviCRM `5.x` (*roughly*) | CiviCRM `>= 5.45` |
 
-This changes the general organization and affects every aspect of how the entity works. Let's break it down, piece-by-piece.
+EFv1 and EFv2 use many of the same concepts -- which simplifies migration and enables interoperability. However, the changes are deep - and we should examine them from multiple angles.
+
+### File layout
+
+Browsing the files gives a quick overview of what's changed:
+
+| Entity Framework v1 (EFv1)  | Entity Framework v2 (EFv2)  | Comment |
+| -- | -- |-- |
+| `info.xml`               | `info.xml`                    | Changed `<upgrader>` and `<mixin>` |
+| `my_extension.civix.php` | `my_extension.civix.php`      | Changed class-loading |
+| | | |
+| `xml/schema/MyEntity.xml` <br/> `xml/schema/MyEntity.entityType.php` | `schema/MyEntity.entityType.php` <br/>&nbsp; | Changed file format<br/>&nbsp; |
+| | | |
+| `CRM/MyExtension/Upgrader.php`  | `CRM/MyExtension/Upgrader.php`       | Unchanged (*mostly*)|
+| `CRM/MyExtension/BAO/MyEntity.php` | `CRM/MyExtension/BAO/MyEntity.php`  | Unchanged |
+| `CRM/MyExtension/DAO/MyEntity.php` | `CRM/MyExtension/DAO/MyEntity.php`   | Complete rewrite (*heavy vs light*) |
+| | | |
+| `sql/auto_install.sql`<br/>`sql/auto_uninstall.sql` | (*none*)<br/>&nbsp;              | Complete removal<br/>&nbsp; |
+| | | |
+| `mixin/entity-type-php@1.0.0.php` <br/>&nbsp; | `mixin/entity-type-php@2.0.0.php`<br/>`mixin/lib/civimix-schema@5.XX.php`     | New helpers <br/>&nbsp; |
 
 ### Workflow
 
-* To make a new entity in EFv2, run 2 commands:
-    ```bash
-    civix generate:upgrader
-    civix generate:entity MyEntity
-    ```
-
 * To make a new entity in EFv1, run 3 commands:
+
     ```bash
     civix generate:upgrader
     civix generate:entity MyEntity
     civix generate:entity-boilerplate
     ```
 
-* EFv2 does not have `civix generate:entity-boilerplate`.
+* To make a new entity in EFv2, run 2 commands:
 
-* EFv1 requires that you periodically run `civix generate:entity-boilerplate` to re-synchronize files.
+    ```bash
+    civix generate:upgrader
+    civix generate:entity MyEntity
+    ```
 
-### Schema
+* N.B. EFv2 removes the command `civix generate:entity-boilerplate`.
 
-* EFv2 stores canonical schema in `schema/*.entityType.php`
-* EFv1 stores canonical schema in `xml/schema/*.xml`
+### Install SQL
 
-### MySQL
+* For installation, EFv1 uses static SQL files.  When you run `generate:entity-boilerplate`, it reads from `xml/schema/*.xml` and creates `sql/auto_install.sql` (with statements like `CREATE TABLE`).
 
-* For installation, EFv2 uses dynamic SQL. It is generated by the schema-helper (`E::schema()` a.k.a. `mixin/lib/civimix-schema@XXX.phar/src/SchemaHelper.php`). Dynamic SQL is attuned to match the local deployment.
+* For installation, EFv2 uses dynamic SQL. Statements like `CREATE TABLE` are generated on-the-fly by the schema-helper (`E::schema()` a.k.a. `mixin/lib/civimix-schema@XXX.phar/src/SchemaHelper.php`).
 
-* For installation, EFv1 uses static SQL files.  When you run `generate:entity-boilerplate`, it copies the information from `xml/schema/*.xml` to `sql/auto_install.sql`. 
+* N.B. Dynamic SQL is more attuned. CiviCRM databases may have different collations. EFv2 will always match the local collation. EFv1 will not.
 
-* N.B. CiviCRM databases may have different collations. EFv2 will always match the local collation. EFv1 will not.
+* N.B. Static SQL is more hackable. EFv1 allows you to hand-edit the SQL files. EFv2 does not.
 
 ### Upgraders
 
@@ -70,8 +86,8 @@ This changes the general organization and affects every aspect of how the entity
 
     The `AutomaticUpgrader` delegates responsibility to other files, i.e.
 
-    * It reads `schema/*.entityType.php`. It automatically generates and executes the SQL code to install your entities.
-    * It locates your custom `CRM_MyExtension_Upgrader`. Any functions like `upgrade_XXX()` will work the same as before.
+    * It calls `E::schema()->install()`, which reads `schema/*.entityType.php` and automatically creates the SQL tables.
+    * It calls your custom upgrade rules (`CRM_MyExtension_Upgrader`). Any functions like `upgrade_XXX()` will work the same as before.
 
 * EFv1 directly registers your upgrader. It may use either `*.civix.php` or `info.xml`:
 
