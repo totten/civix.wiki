@@ -8,7 +8,7 @@ As of May-June 2024 (CiviCRM v5.74-5.75; [dev/core#4999](https://lab.civicrm.org
 
 The two versions have a high degree of *runtime interoperability*, enabling you to mix-and-match versions. They differ mostly in the file-layout and implementation.
 
-In `civix` v24.07+, all templates and commands will generate code for EFv2. It will no longer generate EFv2. It can convert existing entities from EFv1 to EFv2, although this is discretionary.
+In `civix` v24.07+, all templates and commands will generate code for EFv2. It will no longer generate EFv1. It can convert existing entities from EFv1 to EFv2, although this is discretionary.
 
 This page aims to describe key differences and any major trade-offs.
 
