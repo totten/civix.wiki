@@ -124,14 +124,16 @@ Browsing the files gives a quick overview of what's changed:
     </extension>
     ```
 
-* N.B. EFv2's `AutomaticUpgrader` still calls your custom `CRM_MyExtension_Upgrader`. It should be compatible with ~99% of implementations. How do you recognize the exceptions?
+* N.B. EFv2's `AutomaticUpgrader` still calls your custom `CRM_MyExtension_Upgrader`. It should be compatible with ~99% of implementations, and it allows us to swap the SQL generator without patching downstream code.
 
-    * `CRM_*_Upgrader` defines supported methods for overrides/customization. These are fine: `install()`, `enable()`, `disable()`, `uninstall()`, and `upgrade_XXX()`.
-    * `CRM_*_Upgrader`s also defines some utility and adapter methods. Overriding these can be problematic.
-        * Some overrides are strictly unsupported. Overriding these functions will lead to exceptions: `appendTask()`, `onUpgrade()`, `getRevisions()`, `getCurrentRevision()`, `setCurrentRevision()`, `enqueuePendingRevisions()`, `hasPendingRevisions()`
-        * Some overrides are merely suspicious. They may or may not behave as intended: `onInstall()`, `onUninstall()`, `notify()`
+    There *can* be exceptions. How do you recognize compatible and incompatible upgraders?
 
-    If you have an upgrader that cannot be made to work with these restrictions, then you don't have to use `AutomaticUpgrader`. But if you want automatic SQL generation, then you will need to call `E::schema()->install()` explicitly.
+    * `CRM_*_Upgrader` defines supported methods for overrides/customization. _These are fine_: `install()`, `enable()`, `disable()`, `uninstall()`, and `upgrade_XXX()`.
+    * `CRM_*_Upgrader` also inherits some utility and adapter methods. Overriding these can be problematic.
+        * Some overrides are strictly unsupported. _Overriding these functions will lead to exceptions_: `appendTask()`, `onUpgrade()`, `getRevisions()`, `getCurrentRevision()`, `setCurrentRevision()`, `enqueuePendingRevisions()`, `hasPendingRevisions()`
+        * Some overrides are merely suspicious. _They may or may not behave as intended_: `notify()`, `onInstall()`, `onUninstall()`
+
+    If you have an upgrader that cannot be made to work with these restrictions, then you don't have to use `AutomaticUpgrader`. You may alternatively patch your own upgrader to explicitly call `E::schema()->install()` and `E::schema()->uninstall()`.
 
 ### DAOs
 
