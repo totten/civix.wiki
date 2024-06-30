@@ -20,7 +20,7 @@ The essential difference is the *number of files* and the *heaviness of the code
 | -------------- | -------------------- | -------------------- |
 | Design Summary | More files.<br/> More duplicate information.<br/> More generated code. | Fewer files.<br/> Less duplicate information.<br/> Less generated code. |
 | Adoption  | CiviCRM `<= 5.73`<br/>Civix `<= 23.12` | CiviCRM `>= 5.74`<br/>Civix `>= 24.07`  |
-| Compatibility | CiviCRM `5.x` (*roughly*) | CiviCRM `>= 5.45` |
+| Compatibility | CiviCRM `5.x` (*roughly; varies somewhat*) | CiviCRM `>= 5.45` |
 
 EFv1 and EFv2 use many of the same concepts -- which simplifies migration and enables interoperability. However, the changes are deep - and we should examine them from multiple angles.
 
@@ -190,6 +190,6 @@ Browsing the files gives a quick overview of what's changed:
 
 ### Mixins
 
-* EFv2 uses `mixin/lib/civimix-schema@5.XXX.phar` to define helpers like `E::schema()`, `CiviMix\Schema\*\AutomaticUpgrader`, and `CiviMix\Schema\*\DAO`.
+* EFv2 uses `mixin/lib/civimix-schema@5.XXX.phar` to load helpers like `E::schema()`, `CiviMix\Schema\*\AutomaticUpgrader`, and `CiviMix\Schema\*\DAO`.
 * EFv2 uses `mixin/entity-type-php@2.XXX.php` to register entities.
 * EFv1 uses `mixin/entity-type-php@1.XXX.php` to register entities.
