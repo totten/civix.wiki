@@ -8,7 +8,7 @@ As of May-June 2024 (CiviCRM v5.74-5.75; [dev/core#4999](https://lab.civicrm.org
 
 The two versions have a high degree of *runtime interoperability*, enabling you to mix-and-match versions. They differ mostly in the file-layout and implementation.
 
-In `civix` v24.07+, all templates and commands will generate code for EFv2. It will no longer generate EFv1. It can convert existing entities from EFv1 to EFv2, although this is discretionary.
+In `civix` v24.09+, all templates and commands will generate code for EFv2. It will no longer generate EFv1. It can convert existing entities from EFv1 to EFv2, although this is discretionary.
 
 This page aims to describe key differences and any major trade-offs.
 
@@ -19,7 +19,7 @@ The essential difference is the *number of files* and the *heaviness of the code
 |       | Entity Framework v1 (EFv1)  | Entity Framework v2 (EFv2)  |
 | -------------- | -------------------- | -------------------- |
 | Design Summary | More files.<br/> More duplicate information.<br/> More generated code. | Fewer files.<br/> Less duplicate information.<br/> Less generated code. |
-| Adoption  | CiviCRM `<= 5.73`<br/>Civix `<= 23.12` | CiviCRM `>= 5.74`<br/>Civix `>= 24.07`  |
+| Adoption  | CiviCRM `<= 5.73`<br/>Civix `<= 23.12` | CiviCRM `>= 5.74`<br/>Civix `>= 24.09`  |
 | Compatibility | CiviCRM `5.x` (*roughly; varies somewhat*) | CiviCRM `>= 5.45` |
 
 EFv1 and EFv2 use many of the same concepts -- which simplifies migration and enables interoperability. However, the changes are deep - and we should examine them from multiple angles.
