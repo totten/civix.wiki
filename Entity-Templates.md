@@ -56,10 +56,9 @@ Browsing the files gives a quick overview of what's changed:
     civix generate:entity-boilerplate
     ```
 
-* To make a new entity in EFv2, run 2 commands:
+* To make a new entity in EFv2, run 1 commands:
 
     ```bash
-    civix generate:upgrader
     civix generate:entity MyEntity
     ```
 
